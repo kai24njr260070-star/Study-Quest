@@ -512,7 +512,7 @@
   .dpad [data-dir="down"]{grid-area:3/2}
   .dpad [data-dir="right"]{grid-area:2/3}
   .dpad .dpad-c{grid-area:2/2;border:2px solid rgba(111,99,70,.55);border-radius:50%;background:radial-gradient(circle,#1a222c,#0a0f16);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
-  .fhint{font-size:10.5px;color:#a8bdd6;text-align:center;text-shadow:0 1px 2px #000}
+  .fhint{font-size:10.5px;color:#c2d4e8;text-align:center;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 12px rgba(0,0,0,.8);letter-spacing:.02em}
   #region-toast{
     position:absolute;left:0;right:0;top:88px;z-index:4;text-align:center;
     font-family:"Hiragino Mincho ProN","Yu Mincho","Shippori Mincho",serif;
@@ -4346,16 +4346,16 @@ function buildFieldMap(){
   }
 
   // 街道（縦・横）と橋
-  fmRect(8, 7, 8, 25, '=');
+  fmRect(8, 7, 8, 18, '=');
   fmRect(4, 25, 14, 25, '=');
   fmRect(9, 18, 40, 18, '=');
   fmSet(21, 18, 'B'); fmSet(22, 18, 'B');
 
-  // ルーメン城：左右対称の外壁・中庭・大きな正門
-  fmRect(2, 17, 11, 23, '#');
-  fmRect(3, 18, 10, 22, 'C');
-  fmRect(7, 23, 8, 23, 'C');
-  fmRect(7, 24, 8, 25, '=');
+  // ルーメン城：街道の南に建つ、こぢんまりした城（外周7×5）
+  fmRect(5, 19, 11, 23, '#');
+  fmRect(6, 20, 10, 22, 'C');
+  fmRect(8, 23, 9, 23, 'C');
+  fmRect(8, 24, 9, 25, '=');
 
   // 城下町の家
   fmRect(12, 20, 14, 22, 'H');
@@ -4392,10 +4392,10 @@ function buildFieldMap(){
     }
   }
 
-  // 井戸・花壇・柵（城下の 小さな広場）
-  fmSet(10, 23, 'W');
+  // 井戸・花壇・柵（城下の 小さな広場。街道はふさがない）
+  fmSet(13, 23, 'W');
   fmSet(11, 24, 'G'); fmSet(12, 24, 'G');
-  fmSet(11, 25, 'f'); fmSet(12, 25, 'f');
+  fmSet(11, 26, 'f'); fmSet(12, 26, 'f');
   fmSet(10, 24, 'S');
 
   // 草原の風車（2×2の 目印）
@@ -4411,7 +4411,7 @@ function buildFieldMap(){
   fmRect(28, 25, 34, 28, 'P');
 
   // ドラクエ風：静かの湖畔の「旅の祠（ほこら）」
-  fmSet(39, 21, 'O');
+  fmSet(39, 16, 'O');
 
   // フィールドの秘密の宝箱
   fmSet(38, 8, 'c'); // ささやきの森の奥
@@ -6031,15 +6031,20 @@ function drawGrandCastle(sx, sy, w, h, t){
   const fw = w * TILE, base = sy + h * TILE, cx = sx + fw / 2;
   const towerW = Math.max(46, fw * 0.20), sideH = 126, keepW = fw * 0.48, keepH = 146;
   const pulse = 0.75 + Math.sin(t * 5.5) * 0.18;
+  // 城の高さは タイル数に合わせて縮む（大きくしすぎない）
+  const vsc = Math.max(0.62, Math.min(1, (h * TILE) / 205));
   ctx.save();
+  ctx.translate(0, base);
+  ctx.scale(1, vsc);
+  ctx.translate(0, -base);
 
   // 1. 手前のお濠（水堀）と反射
-  const moatY = base - 6, moatH = 26;
+  const moatY = base - 12, moatH = 20;
   const moatGrad = ctx.createLinearGradient(sx - 10, moatY, sx + fw + 10, moatY);
   moatGrad.addColorStop(0, '#103048'); moatGrad.addColorStop(0.5, '#1e4c70'); moatGrad.addColorStop(1, '#0e2a40');
   ctx.fillStyle = moatGrad;
   ctx.beginPath();
-  ctx.ellipse(cx, moatY + 12, fw * 0.58, 14, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, moatY + 12, fw * 0.46, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   // 水面のきらめき
   ctx.fillStyle = 'rgba(160,225,255,0.35)';
@@ -7112,10 +7117,10 @@ function updateCastle(dt){
 function drawCastleGround(ch, sx, sy, x, y){
   // 城壁
   if (ch === '#'){
-    ctx.fillStyle = '#454f5c'; ctx.fillRect(sx, sy, TILE, TILE);
-    ctx.fillStyle = '#657384'; ctx.fillRect(sx, sy, TILE, 4);
-    ctx.fillStyle = '#2d343d'; ctx.fillRect(sx, sy + 28, TILE, 4);
-    ctx.strokeStyle = '#323a44'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#4d5763'; ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#74828f'; ctx.fillRect(sx, sy, TILE, 4);
+    ctx.fillStyle = '#333b45'; ctx.fillRect(sx, sy + 28, TILE, 4);
+    ctx.strokeStyle = '#3b4450'; ctx.lineWidth = 1;
     const off = (y % 2) * 8;
     for (let yy = 6; yy < 28; yy += 8){
       ctx.beginPath(); ctx.moveTo(sx, sy + yy); ctx.lineTo(sx + TILE, sy + yy); ctx.stroke();
@@ -7123,6 +7128,24 @@ function drawCastleGround(ch, sx, sy, x, y){
         ctx.beginPath(); ctx.moveTo(sx + xx, sy + yy - 8); ctx.lineTo(sx + xx, sy + yy); ctx.stroke();
       }
     }
+    // れんがの陰影（上端に光、目地の下に影）と風化
+    for (let yy = 6; yy < 28; yy += 8){
+      ctx.fillStyle = 'rgba(255,255,255,.06)';
+      ctx.fillRect(sx + 1, sy + yy + 1, TILE - 2, 1);
+      ctx.fillStyle = 'rgba(0,0,0,.12)';
+      ctx.fillRect(sx + 1, sy + yy + 7, TILE - 2, 1);
+    }
+    const hb = fmHash(x * 11 + 3, y * 7 + 5);
+    if (hb > 0.72){
+      ctx.fillStyle = 'rgba(58,78,62,.32)';
+      ctx.fillRect(sx + 5 + Math.floor(hb * 10), sy + 18, 8, 4);
+    } else if (hb < 0.16){
+      ctx.fillStyle = 'rgba(255,255,255,.10)';
+      ctx.fillRect(sx + 7, sy + 12, 10, 2);
+    }
+    // 壁の内側に落ちる影
+    ctx.fillStyle = 'rgba(0,0,0,.16)';
+    ctx.fillRect(sx, sy + 29, TILE, 3);
     return;
   }
   // 中庭の芝生
@@ -7146,17 +7169,59 @@ function drawCastleGround(ch, sx, sy, x, y){
   }
   // 大理石チェッカー石畳（白銀×ロイヤルブルーグレー）
   const check = (x + y) % 2 === 0;
-  ctx.fillStyle = check ? '#9ea9b8' : '#b8c3d1';
+  const v = artVariant(x, y);
+  ctx.fillStyle = check ? '#98a3b2' : '#b2becd';
   ctx.fillRect(sx, sy, TILE, TILE);
-  ctx.strokeStyle = '#7c8898'; ctx.lineWidth = 1;
-  ctx.strokeRect(sx + 0.5, sy + 0.5, TILE - 1, TILE - 1);
+  const tint = (fmHash(x * 7 + 1, y * 5 + 3) - 0.5) * 0.09;
+  ctx.fillStyle = tint > 0 ? 'rgba(255,255,255,' + tint.toFixed(3) + ')' : 'rgba(30,44,62,' + (-tint).toFixed(3) + ')';
+  ctx.fillRect(sx, sy, TILE, TILE);
+  // 石のツヤ（斜めの光）
+  const sheen = ctx.createLinearGradient(sx, sy, sx + TILE, sy + TILE);
+  sheen.addColorStop(0, 'rgba(255,255,255,.12)');
+  sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+  sheen.addColorStop(1, 'rgba(18,28,42,.12)');
+  ctx.fillStyle = sheen; ctx.fillRect(sx, sy, TILE, TILE);
+  // 目地と面取り
+  ctx.fillStyle = 'rgba(70,84,102,.55)';
+  ctx.fillRect(sx, sy, TILE, 1);
+  ctx.fillRect(sx, sy, 1, TILE);
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  ctx.fillRect(sx + 1, sy + 1, TILE - 2, 1);
+  ctx.fillRect(sx + 1, sy + 1, 1, TILE - 2);
   ctx.fillStyle = 'rgba(255,255,255,0.22)';
   ctx.fillRect(sx + 2, sy + 2, 8, 1);
+  // 細いひび／菱形の象眼（たまに、だけ）
+  const crack = v === 2 && fmHash(x * 13 + 3, y * 17 + 5) > 0.84;
+  const inlay = !crack && v === 1 && fmHash(x * 5 + 7, y * 11 + 9) > 0.68;
+  if (crack){
+    ctx.strokeStyle = 'rgba(72,86,106,.38)'; ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(sx + 11, sy + 12); ctx.lineTo(sx + 14, sy + 17); ctx.lineTo(sx + 12, sy + 21);
+    ctx.stroke();
+  } else if (inlay){
+    ctx.fillStyle = 'rgba(116,136,162,.30)';
+    ctx.beginPath();
+    ctx.moveTo(sx + 16, sy + 12); ctx.lineTo(sx + 21, sy + 16); ctx.lineTo(sx + 16, sy + 21); ctx.lineTo(sx + 11, sy + 16);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.beginPath();
+    ctx.moveTo(sx + 16, sy + 13); ctx.lineTo(sx + 20, sy + 16); ctx.lineTo(sx + 16, sy + 19);
+    ctx.stroke();
+  }
 
   // 赤絨毯
   if (ch === 'R' || ch === 'E'){
     ctx.fillStyle = '#8b2029'; ctx.fillRect(sx, sy, TILE, TILE);
     ctx.fillStyle = '#a62d37'; ctx.fillRect(sx + 3, sy, TILE - 6, TILE);
+    // 織り目と菱形の金紋
+    ctx.fillStyle = 'rgba(0,0,0,.10)';
+    for (let i = 0; i < TILE; i += 4) ctx.fillRect(sx + 3, sy + i, TILE - 6, 1);
+    if ((x + y) % 2 === 0){
+      ctx.fillStyle = 'rgba(230,190,87,.22)';
+      ctx.beginPath();
+      ctx.moveTo(sx + 16, sy + 10); ctx.lineTo(sx + 22, sy + 16); ctx.lineTo(sx + 16, sy + 22); ctx.lineTo(sx + 10, sy + 16);
+      ctx.closePath(); ctx.fill();
+    }
     // 金糸フリンジ・ステッチ
     ctx.fillStyle = '#e6be57';
     ctx.fillRect(sx + 2, sy, 2, TILE);
@@ -7310,6 +7375,12 @@ function drawCastleFurniture(camX, camY, t){
 
 function drawCastleNpc(n, sx, sy, t){
   const bob = Math.sin(t * 1.6 + n.x) * 0.6, y = sy + bob;
+  // 城内のズームに合わせて 人を少し大きく描く
+  const ns = 1.18;
+  ctx.save();
+  ctx.translate(sx, sy + 2);
+  ctx.scale(ns, ns);
+  ctx.translate(-sx, -(sy + 2));
   ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(sx, sy + 3, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
 
   const isKing = n.kind === 'king';
@@ -7365,6 +7436,7 @@ function drawCastleNpc(n, sx, sy, t){
     ctx.fillStyle = '#cbd6dc'; ctx.fillRect(sx + 8, y - 26, 2, 24);
     ctx.fillStyle = '#d9b653'; ctx.fillRect(sx + 5, y - 9, 8, 2);
   }
+  ctx.restore();
 }
 
 function drawCastleHero(sx, sy, t){
