@@ -290,6 +290,7 @@
   /* ---------- 問題パネル ---------- */
   .qpanel{
     position:absolute;left:10px;right:10px;bottom:10px;z-index:6;
+    max-height:calc(100% - 20px);overflow-y:auto;
     padding:11px 14px 13px;
     background:linear-gradient(180deg,#0b1b2e,#060f1b);
     animation:panelIn .22s cubic-bezier(.2,1.3,.4,1);
@@ -319,10 +320,25 @@
     flex:0 0 auto;width:20px;height:20px;display:flex;align-items:center;justify-content:center;
     font-size:10px;color:#bcd6f5;border:1px solid #3f5b80;border-radius:4px;
   }
-  #q-feedback{padding:2px 0 4px;font-size:13px;line-height:1.65}
+  #q-feedback{padding:2px 2px 4px;font-size:13px;line-height:1.75;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
   #q-feedback .mark{font-weight:800;margin-right:6px;color:#ff8080}
   #q-feedback .ans{color:#fff;font-weight:800}
-  #q-feedback .hint{display:block;margin-top:7px;font-size:10px;color:var(--muted)}
+  #q-feedback .fb-title{margin:9px 0 4px;padding-left:7px;border-left:3px solid var(--gold);font-weight:800;font-size:12px;letter-spacing:.12em;color:var(--gold)}
+  #q-feedback .fb-answer{padding:6px 9px;margin-bottom:8px;background:rgba(80,140,220,.16);border:1px solid #3b5c8a;border-radius:5px;font-size:13px;color:#dfeaff}
+  #q-feedback .fb-answer b{color:#fff;font-size:15px}
+  #q-feedback .fb-body{font-size:12.5px;color:#dbe7f7}
+  #q-feedback .fb-guide{margin-top:8px;padding:7px 9px;background:rgba(255,255,255,.05);border-left:2px solid #4a6f9c;border-radius:4px;font-size:12px;color:#c5d7ee}
+  #q-feedback .fb-tip{margin-top:8px;font-size:10.5px;color:var(--muted)}
+  #q-feedback .fb-btn{
+    display:block;width:100%;min-height:46px;margin-top:10px;
+    position:sticky;bottom:0;
+    font-family:inherit;font-size:13.5px;font-weight:800;color:#eafff1;
+    background:linear-gradient(180deg,#1d5c39,#0e3521);
+    border:2px solid #4ade80;border-radius:6px;cursor:pointer;
+    letter-spacing:.04em;
+  }
+  #q-feedback .fb-btn:hover{background:linear-gradient(180deg,#257a4a,#124427)}
+  #q-feedback .fb-btn:active{transform:translateY(1px)}
 
   /* ---------- 演出レイヤ ---------- */
   #flash{position:fixed;inset:0;z-index:40;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s}
@@ -828,7 +844,7 @@
   <div class="s">STUDY QUEST — またね</div>
 </div>
 
-<script src="questions.js?v=550"></script>
+<script src="questions.js?v=551"></script>
 <script>
 (function(){
 'use strict';
@@ -848,7 +864,7 @@ const SUBJECT_ATTR = { '数学':'水', '国語':'炎', '英語':'光', '社会':
 
 /* 問題バンク: questions.js（小1〜高3・単元別） */
 const QUESTIONS = (window.SQ_BANK || []).map(function(r){
-  return { g:r[0], s:r[1], d:r[2], u:r[3], q:r[4], a:r[5], o:[r[5], r[6], r[7], r[8]] };
+  return { g:r[0], s:r[1], d:r[2], u:r[3], q:r[4], a:r[5], o:[r[5], r[6], r[7], r[8]], e:r[9] || '' };
 });
 
 const EXPL = {
@@ -905,6 +921,58 @@ const EXPL = {
   '江戸幕府の鎖国下でも長崎で交易を続けた国は？': '鎖国下でも長崎の出島でオランダ（と中国）と交易していた。',
   '衆議院議員の任期は？': '衆議院議員の任期は4年。参議院は6年。'
 };
+
+/* 解説の照合は 空白の有無を無視する（問題文と解説で すこし書き方がちがうため） */
+const EXPL_NORM = (function(){
+  const out = {};
+  for (const k in EXPL) out[k.replace(/\s+/g, '')] = EXPL[k];
+  return out;
+})();
+
+/* 単元ごとの「解き方の手順」。固有の解説がない問題でも 学びになるようにする。 */
+const UNIT_GUIDE = [
+  [/(たし算|足し算|加法|くり上|ひっ算)/, '【計算の手順】位をそろえて書き、一の位から順に計算します。くり上がり・くり下がりでは、次の位に1を足す／借りるのを忘れないようにしましょう。'],
+  [/(ひき算|引き算|減法)/, '【計算の手順】大きい位から見て、引けない位があれば 一つ上の位から1を借りてきます。答えは たし算で たしかめ算をしましょう。'],
+  [/(かけ算|九九|乗法)/, '【考え方】かけ算は「同じ数のまとまり」がいくつ分かを表します。九九を言いながら、答えが おおよそ どのくらいかを先に見当をつけると ミスが減ります。'],
+  [/(わり算|除法)/, '【考え方】わり算は「いくつ分に分けられるか」を求める計算です。九九の段を思い出し、「わる数×答え＝わられる数」で たしかめましょう。'],
+  [/(分数)/, '【分数の手順】たし算・ひき算は 分母をそろえてから 分子だけを計算します。かけ算は 分母どうし・分子どうし、わり算は 逆数にして かけ算にします。'],
+  [/(小数)/, '【小数の手順】たし算・ひき算は 小数点の位置を そろえて ひっ算します。かけ算は 整数として計算してから、小数点を もとの位置の分だけ うつします。'],
+  [/(面積|体積|図形|三角形|四角形|円)/, '【図形の手順】図に わかっている長さや角を 書きこみ、使う公式を 決めます。面積は「たて×よこ」など、公式の どの部分が どの数かを 言葉で確認しましょう。'],
+  [/(速さ|時間|道のり)/, '【速さの公式】速さ＝道のり÷時間、道のり＝速さ×時間、時間＝道のり÷速さ。「き・は・じ」の図を思い出すと 式を選びやすくなります。'],
+  [/(割合|百分率|濃度|食塩)/, '【割合の考え方】もとにする量×割合＝くらべる量。「8%」は 0.08 のように 小数に直してから 計算します。食塩水は「食塩の量」と「全体の量」を 別々に たどりましょう。'],
+  [/(漢字|部首|画数|熟語)/, '【漢字の覚え方】へん・つくり・かんむりなど 部首の意味とセットで覚えると 書きまちがいが減ります。書いて覚えたら、その漢字を使う 短い文も 声に出して読みましょう。'],
+  [/(文法|助詞|主語|述語|修飾|接続|敬語)/, '【文法の見分け方】文を ことばのまとまりに 区切り、「だれが・何が（主語）」「どうする（述語）」「どんな（修飾）」を たしかめます。助詞は はたらき（は・が・を・に・へ）で 見分けましょう。'],
+  [/(古文|漢文)/, '【古文・漢文の読み方】現代語と 意味が ちがう古語（をかし・あはれ など）を おさえ、主語が だれかを 補いながら読みます。漢文は 返り点の順に 読む練習をしましょう。'],
+  [/(be動詞|過去形|疑問文|受動態|仮定法|関係|比較|分詞|不定詞|動名詞)/, '【英語の考え方】まず 主語と 時制（いつの話か）を 確認します。次に その形（be動詞＋〜、have＋過去分詞 など）を 思い出し、最後に 語順と 三単現の s を 見直しましょう。'],
+  [/(光合成|植物|生物|細胞|遺伝)/, '【理科の考え方】「何が 入って」「何が 出るか」を 矢印で 書き出します。光合成なら 二酸化炭素＋水→酸素＋養分。用語だけでなく はたらきの つながりで 覚えましょう。'],
+  [/(電流|電気|電圧|抵抗|磁石|オーム)/, '【電気の考え方】直列は 電流が 同じで 抵抗は たし算、並列は 電圧が 同じで 電流が 分かれます。オームの法則 V＝R×I に 数を あてはめて 確かめましょう。'],
+  [/(化学|水溶液|原子|イオン|質量保存)/, '【化学の考え方】変化の前後で 原子の種類と数は 変わりません（質量保存）。化学反応式は 左右の原子の数を 数えて 係数を そろえましょう。'],
+  [/(歴史|日本史|世界史|幕府|条約|改革)/, '【歴史の覚え方】「いつ・だれが・何をした・その結果どうなった」を 1本の流れで つなげます。年号は 前後の出来事と セットで覚えると 忘れにくくなります。'],
+  [/(地理|都道府県|気候|工業|農業)/, '【地理の考え方】位置・地形・気候・産業を 地図と セットで とらえます。なぜ そこで その産業が さかんなのか、理由まで 説明できるようにしましょう。'],
+  [/(政治|憲法|国会|選挙|公共|経済)/, '【政治・経済の考え方】「だれが（機関）」「何のために」「どんな手続きで」を 分けて 整理します。日本国憲法の三大原則（国民主権・基本的人権の尊重・平和主義）は 土台として 覚えましょう。'],
+  [/(論理|思考|推理)/, '【考え方の手順】① わかっていることを 書き出す ② 条件を 式や ならびに する ③ 一つずつ 当てはめて 矛盾を 消す。答えが出たら 問題文に もどして たしかめ算をしましょう。']
+];
+
+function unitGuideFor(q){
+  for (let i = 0; i < UNIT_GUIDE.length; i++){
+    if (UNIT_GUIDE[i][0].test(q.u)) return UNIT_GUIDE[i][1];
+  }
+  return '【ふりかえり方】答えだけでなく「なぜ その答えになるのか」を 自分のことばで 説明してみましょう。説明できない部分が、次に 復習する場所です。';
+}
+
+/* 解説カードの中身を作る（答え・理由・解き方の手順・ひとこと） */
+function explainFor(q){
+  const key = q.q.replace(/\s+/g, '');
+  let body = q.e || EXPL_NORM[key] || EXPL[q.q] || '';
+  if (!body){
+    body = 'この問題の答えは「' + q.a + '」です。単元「' + q.u + '」の基本に もどって、答えまでの 手順を 一つずつ たどってみましょう。';
+  }
+  const guide = unitGuideFor(q);
+  return '<div class="fb-answer">答え：<b>' + q.a + '</b></div>' +
+         '<div class="fb-body">' + body.replace(/\n/g, '<br>') + '</div>' +
+         '<div class="fb-guide">' + guide + '</div>' +
+         '<div class="fb-tip">この解説は「つづける」を おすまで のこります。ゆっくり読んでから たたかいに もどりましょう。</div>';
+}
 
 const GRADE_LABEL = {1:'小1',2:'小2',3:'小3',4:'小4',5:'小5',6:'小6',7:'中1',8:'中2',9:'中3',10:'高1',11:'高2',12:'高3'};
 const GRADE_BAND = {
@@ -3107,14 +3175,20 @@ const STORY_PARTS = [
     cuts: [
       { who: '', text: 'むかし、世界を救うはずだった勇者たちは 魔王に敗れ、全員が たおれた。\nそれから 世界に 魔物が あふれはじめた。' },
       { who: '', text: '勇者の末裔として 生まれた {name}には、魔力があった。\n——でも、魔法は ひとつも つかえなかった。' },
-      { who: 'ノア', text: 'みつけたね。これは 魔導書。術式を 解けた者だけが 魔法を つかえる。\nむずかしく 考えなくていい。まずは 1問、解いてみよう。' },
-      { who: '', text: '計算式が 光り、水が 宙に 描かれた。\nはじめて 魔法が つかえた。—— 冒険は ここから はじまる。' },
+      { who: '', text: '古い 書庫の 奥で、ほこりを かぶった 一册の 本が かすかに 光る。\n表紙には 「術式之書」の 文字。手を ふれた しゅんかん、\nページが ひとりでに めくれ、淡い 光が あふれだした。' },
+      { who: 'ノア', text: '{name}、やっと 会えた。\nぼくは ノア。天穹図書館に しまわれていた、この 魔導書の 精霊さ。\nきみの 魔力に ひかれて、ずっと 目を さますのを 待っていたんだ。' },
+      { who: 'ノア', text: 'この 本には 術式——つまり、魔法の こたえが 書いてある。\n術式を 解けた者だけが、魔法を つかえる。\nむずかしく 考えなくていい。まずは 1問、解いてみよう。\nわからなくても、いい。次に 解ければ、いい——それが ぼくの すすめる 勉強さ。' },
+      { who: '', text: '本の 文字が 光り、水が 宙に 描かれた。\nはじめて 魔法が つかえた。ノアは 本の 上に ちょこんと 座り、\n「これから ずっと いっしょだよ」と 笑った。\n—— 冒険は ここから はじまる。' },
       { who: 'ルーメン王', text: 'よくぞ参った、勇者の末裔よ。この草原の魔物を しずめてほしい。\n旅の疲れは 西の礼拝堂の シスターに 癒してもらうがよい。' },
       { who: '', text: 'スライムキングは 崩れ、記憶の欠片が 胸に もどる。\n遠くの海が、呼んでいる。—— 第二世界 アクアリスへ。' }
     ]
   }
 ];
 const STORY_PART1 = STORY_PARTS[0];
+/* カットの位置を 名前にして、あとから 物語を 追加しても こわれないようにする */
+const PROLOGUE_CUT_COUNT = 6;                 // 0..5：はじまり〜最初の魔法
+const KING_REQUEST_CUT = STORY_PART1.cuts[6]; // ルーメン王の依頼
+const WORLD1_CLEAR_CUTS = STORY_PART1.cuts.slice(7);
 const storyFlags = {};
 
 /* 1カットだけの物語イベントを作る */
@@ -3185,7 +3259,7 @@ function storySkip(){
 }
 
 function playPrologue(done){
-  playStory([{ label: STORY_PART1.label, sub: STORY_PART1.sub, cuts: STORY_PART1.cuts.slice(0, 4) }], done);
+  playStory([{ label: STORY_PART1.label, sub: STORY_PART1.sub, cuts: STORY_PART1.cuts.slice(0, PROLOGUE_CUT_COUNT) }], done);
 }
 
 dom.story.addEventListener('click', function(e){
@@ -3509,12 +3583,16 @@ function askQuestion(diffs, subject){
       clearInterval(timerId);
       dom.qChoices.style.display = 'none';
       dom.qFeedback.innerHTML =
-        '<span class="mark">× 不正解</span>せいかいは <span class="ans">' + q.a + '</span><br>' +
-        (EXPL[q.q] || 'もう一度、解き方を確認しよう。') +
-        '<span class="hint">▼ タップで たたかいに もどる（こうげき失敗）</span>';
+        '<span class="mark">× 不正解</span>せいかいは <span class="ans">' + q.a + '</span>' +
+        '<div class="fb-title">解説</div>' +
+        explainFor(q) +
+        '<button type="button" class="fb-btn" id="q-continue">▶ つづける（たたかいに もどる）</button>';
       dom.qFeedback.classList.remove('off');
-      dom.qFeedback.onclick = () => finish(false);
-      setTimeout(() => finish(false), 3600);
+      const contBtn = document.getElementById('q-continue');
+      if (contBtn){
+        contBtn.addEventListener('click', function(){ finish(false); });
+        contBtn.focus();
+      }
     }
     function choose(i){
       if (done || locked) return;
@@ -4467,7 +4545,7 @@ const WORLDS = [
 let CUR_WORLD = 0;
 
 const WORLD_STORY = [
-  { entry: [], clear: STORY_PART1.cuts.slice(5) },
+  { entry: [], clear: WORLD1_CLEAR_CUTS },
   { entry: [
       { who:'', text:'スライムキングの 記憶の欠片を 手に、{name}は 海へ 向かった。\n水の魔導書が、かすかに 光っている。' },
       { who:'ガルム', text:'勇者の末裔？ たった ひとつか ふたつの魔法で、何が できる。\n—— きみは 地面に たたきつけられた。' },
@@ -4621,6 +4699,10 @@ function resetRun(){
 function gotoWorld(idx){
   loadWorld(idx);
   showScreen('field');
+  FD.locked = false;
+  FD.warping = false;
+  FD.vx = 0; FD.vy = 0;
+  clearFieldKeys();
   updateFieldHUD();
   showRegionToast(WORLDS[idx].name);
   setFieldMessage(WORLDS[idx].region + 'に やってきた。世界ボスは Lv' + WORLDS[idx].reqLv + ' から挑戦できる。');
@@ -7018,7 +7100,7 @@ function castleAction(){
     Snd.confirm();
     CD.locked = true;
     clearFieldKeys();
-    playStory([{ label: STORY_PART1.label, sub: STORY_PART1.sub, cuts: [STORY_PART1.cuts[4]] }], function(){
+    playStory([{ label: STORY_PART1.label, sub: STORY_PART1.sub, cuts: [KING_REQUEST_CUT] }], function(){
       CD.locked = false;
       setCastleMessage('王の依頼を うけた。草原の 魔物を しずめ、世界ボスに いどもう。');
     }, { inworld: true });
