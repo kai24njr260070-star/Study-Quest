@@ -855,7 +855,8 @@
    ========================================================= */
 
 const MAX_LEVEL = 100;
-const expNeed = lv => Math.round(3 + 0.2 * lv);
+/* 次のレベルに必要な経験値（レベルが上がるほど増える） */
+const expNeed = lv => Math.round(24 + 8 * lv + 0.6 * lv * lv);
 
 const ATTR_COLOR = {
   '水':'#4fc3f7', '炎':'#ff7a45', '光':'#ffe066', '大地':'#c9a165', '電気':'#b388ff'
@@ -1190,6 +1191,29 @@ const AQUA_DRAGON_PAL = {
 const CHRONOS_PAL = { y:'#c9d6e3', g:'#4b5a75', x:'#ffd447' };
 const NOX_PAL = { y:'#d9b3ff', g:'#3a2a55', x:'#ff5d5d' };
 
+/* ---------- 世界ごとの敵の色替え ---------- */
+const SLIME_AQUA_PAL  = Object.assign({}, SLIME_PAL, { c:'#5fd8e8', C:'#2f9fbe', k:'#05232e', w:'#f2ffff' });
+const SLIME_EMBER_PAL = Object.assign({}, SLIME_PAL, { c:'#ff9a3c', C:'#cf4a18', k:'#2a0d06', w:'#fff4d8' });
+const SLIME_METAL_PAL = Object.assign({}, SLIME_PAL, { c:'#9db6cc', C:'#647d93', k:'#121a22', w:'#eaf6ff' });
+const SLIME_NOX_PAL   = Object.assign({}, SLIME_PAL, { c:'#a878d8', C:'#6d45a0', k:'#140b1e', w:'#f0e0ff' });
+
+const GOBLIN_AQUA_PAL  = Object.assign({}, GOBLIN_PAL, { g:'#3f9fb0', G:'#87d4de', b:'#17414f', B:'#2a6b7d', e:'#a8ecf4', y:'#e8f7d0' });
+const GOBLIN_EMBER_PAL = Object.assign({}, GOBLIN_PAL, { g:'#b8482a', G:'#e08050', b:'#41180f', B:'#6b2a16', e:'#ffd2a4', y:'#ffe08a' });
+const GOBLIN_METAL_PAL = Object.assign({}, GOBLIN_PAL, { g:'#7f8ea0', G:'#bccada', b:'#26313d', B:'#3f4d5e', e:'#cfe8ff', y:'#a8e8ff' });
+const GOBLIN_NOX_PAL   = Object.assign({}, GOBLIN_PAL, { g:'#cfc8b6', G:'#eee8d8', b:'#6b6558', B:'#8a8374', e:'#c9c2b0', y:'#c8a24a' });
+
+const ELITE_AQUA_PAL  = { y:'#bff4ff', r:'#2f8fb8', x:'#06212c' };
+const ELITE_EMBER_PAL = { y:'#ffce70', r:'#c2491f', x:'#1a0a06' };
+const ELITE_METAL_PAL = { y:'#9fe8ff', r:'#6e8194', x:'#131a22' };
+const ELITE_NOX_PAL   = { y:'#ff9a5a', r:'#a3324a', x:'#1a0a10' };
+
+const GUARD_AQUA_PAL = { r:'#2f6f8f', k:'#0a2430', w:'#dff6ff', b:'#1d4a5a', o:'#7fd8f0', y:'#bfe6ff' };
+const GUARD_NOX_PAL  = { r:'#3a2350', k:'#100a18', w:'#d8c4f0', b:'#4b2f6b', o:'#ff8a3d', y:'#b07de0' };
+
+const DRAGON_EMBER_PAL = DRAGON_PAL;
+const DRAGON_METAL_PAL = { k:'#0a1016', d:'#232c36', g:'#4a5968', w:'#dff6ff', r:'#5d7185', o:'#7f97ad', y:'#bfe6ff', R:'#43566a', O:'#6b8399', c:'#cfe8fa', p:'#9fb6c8', b:'#2a3542', B:'#7fd8f0' };
+const DRAGON_NOX_PAL   = { k:'#0b0610', d:'#1d1230', g:'#3a2550', w:'#f0e0ff', r:'#5a3080', o:'#7a44a8', y:'#e0b0ff', R:'#452266', O:'#6b3f96', c:'#f0d8ff', p:'#b98fd6', b:'#241338', B:'#b070e8' };
+
 const ENEMY_DEF = {
   slime:     {name:'スライム',       hp:20,  exp:15,  atk:13, def:0, weak:'炎', sprite:SPR_SLIME,  pal:SLIME_PAL, tier:'slime',    px:8},
   goblin:    {name:'ゴブリン',       hp:60,  exp:28,  atk:19, def:2, weak:'水', sprite:SPR_GOBLIN, pal:GOBLIN_PAL, tier:'goblin',   px:9},
@@ -1200,7 +1224,31 @@ const ENEMY_DEF = {
   ignil:     {name:'火竜イグニール', hp:450, exp:560, atk:32, def:6, weak:'水', sprite:SPR_DRAGON, pal:DRAGON_PAL, tier:'dragon', px:13},
   chronos:   {name:'歯車神クロノス', hp:600, exp:720, atk:38, def:8, weak:'光', sprite:SPR_KING,   pal:CHRONOS_PAL, tier:'king', px:18},
   nox:       {name:'魔王ノクス',   hp:900, exp:1000, atk:46, def:10, weak:'光', sprite:SPR_KING,   pal:NOX_PAL,   tier:'king', px:20},
-  guard:     {name:'王国兵',         hp:52,  exp:18,  atk:10, def:1, weak:'電気', sprite:SPR_GUARD,  tier:'slime',    px:8}
+  guard:     {name:'王国兵',         hp:52,  exp:18,  atk:10, def:1, weak:'電気', sprite:SPR_GUARD,  tier:'slime',    px:8},
+
+  /* 第二世界 深海都市アクアリス */
+  seaslime:   {name:'シースライム',   hp:24,  exp:18,  atk:15, def:1,  weak:'電気', sprite:SPR_SLIME,  pal:SLIME_AQUA_PAL,   tier:'slime',     px:8},
+  sahagin:    {name:'サハギン',       hp:70,  exp:34,  atk:21, def:3,  weak:'電気', sprite:SPR_GOBLIN, pal:GOBLIN_AQUA_PAL,  tier:'goblin',    px:9},
+  tomeater:   {name:'深淵の書喰い',   hp:150, exp:55,  atk:29, def:5,  weak:'炎',   sprite:SPR_ELITE,  pal:ELITE_AQUA_PAL,   tier:'hobgoblin', px:16},
+
+  /* 第三世界 紅蓮山脈イグニス */
+  emberslime: {name:'マグマスライム', hp:30,  exp:22,  atk:17, def:1,  weak:'水',   sprite:SPR_SLIME,  pal:SLIME_EMBER_PAL,  tier:'slime',     px:8},
+  kobold:     {name:'コボルト',       hp:80,  exp:40,  atk:25, def:3,  weak:'水',   sprite:SPR_GOBLIN, pal:GOBLIN_EMBER_PAL, tier:'goblin',    px:9},
+  lavagolem:  {name:'マグマゴーレム', hp:170, exp:62,  atk:33, def:7,  weak:'水',   sprite:SPR_ELITE,  pal:ELITE_EMBER_PAL,  tier:'hobgoblin', px:16},
+  salamander: {name:'サラマンダー',   hp:300, exp:250, atk:39, def:7,  weak:'水',   sprite:SPR_DRAGON, pal:DRAGON_EMBER_PAL, tier:'dragon',    px:13},
+
+  /* 第四世界 機械遺跡クロノス */
+  clockroach: {name:'クロックローチ', hp:38,  exp:28,  atk:20, def:2,  weak:'炎',   sprite:SPR_SLIME,  pal:SLIME_METAL_PAL,  tier:'slime',     px:8},
+  gearsoldier:{name:'ギア兵',         hp:95,  exp:48,  atk:28, def:4,  weak:'炎',   sprite:SPR_GOBLIN, pal:GOBLIN_METAL_PAL, tier:'goblin',    px:9},
+  guardian:   {name:'ガーディアン',   hp:200, exp:74,  atk:37, def:7,  weak:'炎',   sprite:SPR_ELITE,  pal:ELITE_METAL_PAL,  tier:'hobgoblin', px:16},
+  mechadragon:{name:'機械竜',         hp:340, exp:300, atk:44, def:9,  weak:'電気', sprite:SPR_DRAGON, pal:DRAGON_METAL_PAL, tier:'dragon',    px:13},
+
+  /* 第五世界 魔王城ノクス */
+  darkslime:  {name:'ダークスライム', hp:46,  exp:34,  atk:23, def:2,  weak:'光',   sprite:SPR_SLIME,  pal:SLIME_NOX_PAL,    tier:'slime',     px:8},
+  skeleton:   {name:'骸骨剣士',       hp:110, exp:56,  atk:32, def:4,  weak:'光',   sprite:SPR_GOBLIN, pal:GOBLIN_NOX_PAL,   tier:'goblin',    px:9},
+  royalguard: {name:'魔王親衛隊',     hp:190, exp:78,  atk:40, def:8,  weak:'光',   sprite:SPR_GUARD,  pal:GUARD_NOX_PAL,    tier:'goblin',    px:8},
+  demon:      {name:'デーモン',       hp:230, exp:86,  atk:42, def:7,  weak:'光',   sprite:SPR_ELITE,  pal:ELITE_NOX_PAL,    tier:'hobgoblin', px:16},
+  blackdragon:{name:'黒竜',           hp:380, exp:340, atk:48, def:10, weak:'光',   sprite:SPR_DRAGON, pal:DRAGON_NOX_PAL,   tier:'dragon',    px:13}
 };
 
 /* ---------- 状態 ---------- */
@@ -1980,9 +2028,9 @@ function renderBattle(t){
     const sprite = (e.spriteAlt && Math.floor(t * 3.2) % 2) ? e.spriteAlt : e.sprite;
     const pal = fx.flash > 0 ? WHITE_PAL : (e.pal || PAL);
     const drawPx = Math.max(6, Math.round(px * (1 + fx.hitPunch * 0.14)));
-    if (e.type === 'dragon') drawDragonAura(t, W / 2, bottom, drawPx, px, alpha);
+    if (e.tier === 'dragon') drawDragonAura(t, W / 2, bottom, drawPx, px, alpha);
     drawSprite(ctx, sprite, W / 2 + shakeX, bottom, drawPx, pal, alpha);
-    if (e.type === 'dragon' && fx.flash <= 0) drawDragonEyes(t, W / 2, bottom, drawPx, alpha);
+    if (e.tier === 'dragon' && fx.flash <= 0) drawDragonEyes(t, W / 2, bottom, drawPx, alpha);
 
     if (S.boss){
       const bw = Math.min(300, W * 0.66), bh = 9;
@@ -3632,6 +3680,13 @@ function calcMagic(sp, e){
 
 /* ---------- 敵 ---------- */
 function pickType(){
+  // 第二世界からは、その世界の魔物だけが出る
+  const w = WORLDS[CUR_WORLD];
+  if (w && w.pool && w.pool.length){
+    const r2 = Math.random();
+    const idx = Math.min(w.pool.length - 1, Math.floor(Math.pow(r2, 1.35) * w.pool.length));
+    return w.pool[idx];
+  }
   const lv = S.level, r = Math.random();
   if (lv < 20) return r < 0.85 ? 'slime' : 'goblin';
   if (lv < 50) return r < 0.5 ? 'slime' : r < 0.9 ? 'goblin' : 'hobgoblin';
@@ -3880,8 +3935,8 @@ async function enemyTurn(){
   S.phase = 'enemy';
   const e = S.enemy;
   await wait(160);
-  if (e.type === 'dragon'){
-    await say('ドラゴンは ほのおを はいた！', 850);
+  if (e.tier === 'dragon'){
+    await say(e.name + 'は ほのおを はいた！', 850);
     spawnCastFx({ attr: '炎', rank: 18, diff: 5 });
     attrTint('#ff7a45', 18);
     uiShake(true);
@@ -4531,16 +4586,16 @@ const WORLDS = [
     entry:{ x:8, y:25, dir:'up' }, boss:'king', bossName:'スライムキング', reqLv:5, pool:null },
   { id:'aqua', theme:'aqua', edge:'T', terrain:'~', power:1.25,
     name:'第二世界 深海都市アクアリス', short:'深海都市アクアリス', region:'しずんだ 図書館都市', partLabel:'第2部 広がる世界', sub:'7〜12か月',
-    entry:{ x:22, y:26, dir:'up' }, boss:'levia', bossName:'潮汐竜リヴァイア', reqLv:10, pool:['slime','goblin','hobgoblin'] },
+    entry:{ x:22, y:26, dir:'up' }, boss:'levia', bossName:'潮汐竜リヴァイア', reqLv:10, pool:['seaslime','sahagin','tomeater'] },
   { id:'ignis', theme:'ignis', edge:'M', terrain:'~', power:1.5,
     name:'第三世界 紅蓮山脈イグニス', short:'紅蓮山脈イグニス', region:'もえる 山脈', partLabel:'第2部 広がる世界', sub:'10〜12か月',
-    entry:{ x:22, y:26, dir:'up' }, boss:'ignil', bossName:'火竜イグニール', reqLv:15, pool:['goblin','hobgoblin','dragon'] },
+    entry:{ x:22, y:26, dir:'up' }, boss:'ignil', bossName:'火竜イグニール', reqLv:15, pool:['emberslime','kobold','lavagolem','salamander'] },
   { id:'chronos', theme:'chronos', edge:'M', terrain:'M', power:1.75,
     name:'第四世界 機械遺跡クロノス', short:'機械遺跡クロノス', region:'歯車の 遺跡', partLabel:'第3部 魔王への道', sub:'13〜18か月',
-    entry:{ x:22, y:26, dir:'up' }, boss:'chronos', bossName:'歯車神クロノス', reqLv:20, pool:['hobgoblin','dragon'] },
+    entry:{ x:22, y:26, dir:'up' }, boss:'chronos', bossName:'歯車神クロノス', reqLv:20, pool:['clockroach','gearsoldier','guardian','mechadragon'] },
   { id:'castle', theme:'castle', edge:'M', terrain:'#', power:2,
     name:'魔王城 ノクスの玉座', short:'魔王城ノクス', region:'魔王城', partLabel:'第4部 最後の勇者', sub:'19〜24か月',
-    entry:{ x:22, y:26, dir:'up' }, boss:'nox', bossName:'魔王ノクス', reqLv:25, pool:['hobgoblin','dragon'] }
+    entry:{ x:22, y:26, dir:'up' }, boss:'nox', bossName:'魔王ノクス', reqLv:25, pool:['darkslime','skeleton','demon','royalguard','blackdragon'] }
 ];
 let CUR_WORLD = 0;
 
@@ -4653,7 +4708,7 @@ function buildWorldSpawns(idx){
       if (ch !== '.' && ch !== ',' && ch !== '=') continue;
       if (Math.abs(x - w.entry.x) < 7 && Math.abs(y - w.entry.y) < 7) continue;
       if (fmHash(x * 3 + idx * 11, y * 7 + idx * 5) < 0.52) continue;
-      out.push({ type: w.pool[(x + y) % w.pool.length], x: x, y: y });
+      out.push({ type: w.pool[seq[out.length % seq.length]], x: x, y: y });
     }
   }
   return out;
@@ -7837,7 +7892,7 @@ function updateFieldMons(dt){
       }
     }
     if (m.dx || m.dy){
-      const spd = (MON_SPEED[m.type] || 26) * (pd < 150 ? 1.25 : 1);
+      const spd = (MON_SPEED[(ENEMY_DEF[m.type] || {}).tier] || 26) * (pd < 150 ? 1.25 : 1);
       const nx = m.x + m.dx * spd * dt, ny = m.y + m.dy * spd * dt;
       let blocked = false;
       if (canStand(nx, m.y)) m.x = nx; else blocked = true;
@@ -7850,20 +7905,21 @@ function updateFieldMons(dt){
 function drawMonster(m, sx, sy, t){
   if (sx < -56 || sx > W + 56 || sy < -72 || sy > H + 56) return;
   const base = ENEMY_DEF[m.type];
-  const isDragon = m.type === 'dragon';
+  const tier = base.tier;
+  const isDragon = tier === 'dragon';
   ctx.fillStyle = 'rgba(0,0,0,.35)';
   ctx.beginPath();
-  ctx.ellipse(sx, sy + 1, isDragon ? 18 : (m.type === 'slime' ? 12 : 8), 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(sx, sy + 1, isDragon ? 18 : (tier === 'slime' ? 12 : 8), 4, 0, 0, Math.PI * 2);
   ctx.fill();
   const flight = isDragon ? -7 + Math.sin(t * 3 + m.bob) * 2 : 0;
   const bob = Math.sin(t * 2.4 + m.bob) * 1.4;
-  const mScale = isDragon ? 2 : (m.type === 'goblin' || m.type === 'guard' || m.type === 'slime' ? 2 : 3);
+  const mScale = isDragon ? 2 : (tier === 'goblin' || tier === 'slime' ? 2 : 3);
   drawSprite(ctx, base.sprite, sx, sy + bob + flight, mScale, base.pal || PAL, 1);
   if (m.alert){
     ctx.fillStyle = '#ffd447';
     ctx.font = '700 13px "DotGothic16", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('!', sx, sy - (isDragon ? 58 : (m.type === 'guard' ? 52 : 34)) + Math.sin(t * 7) * 2);
+    ctx.fillText('!', sx, sy - (isDragon ? 58 : (base.sprite === SPR_GUARD ? 52 : 34)) + Math.sin(t * 7) * 2);
     ctx.textAlign = 'left';
   }
 }
