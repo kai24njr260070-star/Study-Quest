@@ -6917,7 +6917,7 @@ function fieldAction(){
   }
 
   // 2. 旅の祠
-  if (fmGet(tx, ty) === 'O' || (Math.abs(tx - 39) <= 1 && Math.abs(ty - 21) <= 1)){
+  if (fmGet(tx, ty) === 'O' || (Math.abs(tx - 39) <= 1 && Math.abs(ty - 16) <= 1)){
     Snd.heal();
     spawnHealFx(FD.px, FD.py);
     setFieldMessage('旅の祠の石碑：「英知を極めし勇者よ、知識の剣で世界を照らせ」 神聖な祈りが胸を満たした。');
